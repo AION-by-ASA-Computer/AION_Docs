@@ -1,0 +1,13 @@
+{
+  "name": "aion-docs",
+  "private": true,
+  "type": "module",
+  "description": "Portale docs.aion-asa.com: build, novità e changelog",
+  "scripts": {
+    "build": "node build.mjs",
+    "news:preview": "NEWS_INCLUDE_DRAFTS=1 node build-news-only.mjs"
+  },
+  "dependencies": {
+    "marked": "^15.0.0"
+  }
+}

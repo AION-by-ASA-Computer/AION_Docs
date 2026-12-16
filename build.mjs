@@ -15,6 +15,7 @@
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { buildNews } from './news.mjs';
 
 const ROOT = process.cwd();
 const TMP = path.resolve(process.env.BUILD_TMP_DIR || path.join(ROOT, '.tmp'));
@@ -140,6 +141,17 @@ for (const p of config.products) {
 fs.cpSync(path.join(ROOT, 'landing'), DIST, { recursive: true });
 const template = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
 
+// --- novità e changelog (news/*.md → /news/) ---
+// Solo le notizie con "status: published". Se non ce ne sono, /news/ non esiste e il link sparisce.
+const news = buildNews({
+  root: ROOT,
+  dist: DIST,
+  siteUrl: SITE_URL,
+  template,
+  subscribeUrl: config.newsletterUrl || '',
+  includeDrafts: process.env.NEWS_INCLUDE_DRAFTS === '1',
+});
+
 // Link rapidi di un prodotto ("links" in products.json, facoltativo): tengo solo quelli
 // che puntano a una pagina esistente nella build, così un link rotto non finisce online
 function quickLinks(p) {
@@ -196,6 +208,8 @@ const common = {
   FIRST_PATH: built[0]?.path || '',
   PRODUCT_COUNT: `${built.length} ${built.length === 1 ? 'product' : 'products'}`,
   YEAR: String(new Date().getFullYear()),
+  NEWS_LINK: news.count ? '<a href="/news/">News</a>' : '',
+  NEWS_FEED: news.count ? '<link rel="alternate" type="application/rss+xml" title="AION News" href="/news/feed.xml">' : '',
 };
 
 fs.writeFileSync(
@@ -227,10 +241,10 @@ fs.writeFileSync(
 );
 
 // --- sitemap indice + robots ---
-const sitemaps = built
-  .filter((p) => p.hasSitemap)
-  .map((p) => `  <sitemap><loc>${SITE_URL}/${p.path}/sitemap.xml</loc></sitemap>`)
-  .join('\n');
+const sitemaps = [
+  ...built.filter((p) => p.hasSitemap).map((p) => `  <sitemap><loc>${SITE_URL}/${p.path}/sitemap.xml</loc></sitemap>`),
+  ...(news.count ? [`  <sitemap><loc>${SITE_URL}/news/sitemap.xml</loc></sitemap>`] : []),
+].join('\n');
 fs.writeFileSync(
   path.join(DIST, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemaps}\n</sitemapindex>\n`
