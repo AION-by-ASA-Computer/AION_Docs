@@ -27,6 +27,32 @@
           "href": "api-guide/first-api-call"
         }
       ]
+    },
+    {
+      "repo": "aion-hub",
+      "branch": "main",
+      "siteDir": "website",
+      "path": "hub",
+      "name": "AION Hub",
+      "description": "Guida di AION Hub: installazione, console, modelli, cluster, accessi, impostazioni, CLI e API.",
+      "links": [
+        {
+          "label": "Cos'è il Hub",
+          "href": "introduzione/cos-e-il-hub"
+        },
+        {
+          "label": "Installazione",
+          "href": "installazione/requisiti"
+        },
+        {
+          "label": "Riferimento CLI",
+          "href": "cli/panoramica"
+        },
+        {
+          "label": "Riferimento API",
+          "href": "api/panoramica"
+        }
+      ]
     }
   ],
   "newsletterUrl": "https://news.aion-asa.com/subscription/form"
