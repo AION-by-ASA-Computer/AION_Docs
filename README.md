@@ -75,3 +75,36 @@ sul posto (l'output finisce nella sua `build/`, poi copiato in `dist/`).
 ```powershell
 $env:LOCAL_REPOS_DIR = '..'; node build.mjs; node preview.mjs
 ```
+
+## Novità e changelog (`/news/`)
+
+Ogni rilascio, nuovo prodotto o nuovo modello è un file Markdown in `news/<prodotto>/<versione>.md`.
+La build genera `/news/` (tutte), `/news/<prodotto>/`, una pagina per notizia e i feed RSS
+(`/news/feed.xml`, `/news/<prodotto>/feed.xml`). Se non c'è nessuna notizia pubblicata, `/news/`
+non esiste e il link "News" non compare nella landing.
+
+```markdown
+---
+product: hub              # chiave in news/products.json
+kind: release             # release | new-product | new-model | update | notice
+version: 0.7.2            # facoltativa per le notizie che non sono un rilascio
+title: "Titolo breve"
+date: 2026-12-14
+status: draft             # draft = bozza, NON va online · published = pubblicata
+summary: "Una o due frasi, usate nell'elenco e nel feed."
+---
+Testo in Markdown ("## Novità", "## Come aggiornare"…).
+```
+
+**Regola:** solo `status: published` va online. Le bozze non vengono mai compilate in produzione.
+
+- **Aggiungere un prodotto alle novità:** una riga in `news/products.json`.
+- **Da un file di rilascio dell'Hub:**
+  `node scripts/import-release.mjs --product hub --file RELEASE_0.7.2_cpadmin.md --date 2026-12-14`
+  crea una **bozza** con le sole parti pensate per i clienti (Novità / Changelog, Aggiornamento) e lascia
+  fuori metadati, hash, registry interno, collaudi e note operative. Va riletta prima di pubblicarla.
+- **AION Agents:** il `CHANGELOG.md` di release-please è fatto di messaggi di commit in inglese e non è adatto
+  ai clienti: le notizie si scrivono (o si generano e si rivedono) a mano.
+- **Anteprima in locale:** `npm install && npm run news:preview` (include le bozze, solo in `dist/`).
+- Il link "Iscriviti alla newsletter" nelle pagine viene da `newsletterUrl` in `products.json`.
+- Le dipendenze (`marked`) si installano con `npm ci` (Vercel lo fa: vedi `installCommand` in `vercel.json`).
