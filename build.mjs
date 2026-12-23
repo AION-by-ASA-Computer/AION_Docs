@@ -15,7 +15,8 @@
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildNews } from './news.mjs';
+import { buildSections } from './sections.mjs';
+import { loadReleases } from './changelog.mjs';
 
 const ROOT = process.cwd();
 const TMP = path.resolve(process.env.BUILD_TMP_DIR || path.join(ROOT, '.tmp'));
@@ -95,10 +96,13 @@ fs.mkdirSync(TMP, { recursive: true });
 fs.mkdirSync(DIST, { recursive: true });
 
 const built = [];
+// release files of each product, read while its repository is at hand (TMP is deleted at the end)
+const releases = {};
 
 for (const p of config.products) {
   console.log(`\n========== ${p.name} → /${p.path}/ ==========`);
   const { dir: repoDir, isLocal } = fetchRepo(p);
+  if (p.releases) releases[p.path] = loadReleases(path.join(repoDir, p.releases));
 
   const siteDir = path.join(repoDir, p.siteDir || 'website');
   if (!fs.existsSync(path.join(siteDir, 'package.json'))) {
@@ -141,14 +145,15 @@ for (const p of config.products) {
 fs.cpSync(path.join(ROOT, 'landing'), DIST, { recursive: true });
 const template = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
 
-// --- novità e changelog (news/*.md → /news/) ---
-// Solo le notizie con "status: published". Se non ce ne sono, /news/ non esiste e il link sparisce.
-const news = buildNews({
+// --- novità (news/*.md → /news/) e changelog (file di rilascio delle repo → /changelog/) ---
+// Delle notizie vanno online solo quelle con "status: published"; dei rilasci solo quelli con "date:".
+const { news, changelog } = buildSections({
   root: ROOT,
   dist: DIST,
   siteUrl: SITE_URL,
   template,
   subscribeUrl: config.newsletterUrl || '',
+  releases,
   includeDrafts: process.env.NEWS_INCLUDE_DRAFTS === '1',
 });
 
@@ -208,7 +213,7 @@ const common = {
   FIRST_PATH: built[0]?.path || '',
   PRODUCT_COUNT: `${built.length} ${built.length === 1 ? 'product' : 'products'}`,
   YEAR: String(new Date().getFullYear()),
-  NEWS_LINK: news.count ? '<a href="/news/">News</a>' : '',
+  NEWS_LINK: `${news.count ? '<a href="/news/">News</a>' : ''}${changelog.count ? '<a href="/changelog/">Changelog</a>' : ''}`,
   NEWS_FEED: news.count ? '<link rel="alternate" type="application/rss+xml" title="AION News" href="/news/feed.xml">' : '',
 };
 
@@ -244,6 +249,7 @@ fs.writeFileSync(
 const sitemaps = [
   ...built.filter((p) => p.hasSitemap).map((p) => `  <sitemap><loc>${SITE_URL}/${p.path}/sitemap.xml</loc></sitemap>`),
   ...(news.count ? [`  <sitemap><loc>${SITE_URL}/news/sitemap.xml</loc></sitemap>`] : []),
+  ...(changelog.count ? [`  <sitemap><loc>${SITE_URL}/changelog/sitemap.xml</loc></sitemap>`] : []),
 ].join('\n');
 fs.writeFileSync(
   path.join(DIST, 'sitemap.xml'),

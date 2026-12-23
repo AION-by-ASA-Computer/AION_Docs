@@ -76,17 +76,22 @@ sul posto (l'output finisce nella sua `build/`, poi copiato in `dist/`).
 $env:LOCAL_REPOS_DIR = '..'; node build.mjs; node preview.mjs
 ```
 
-## Novità e changelog (`/news/`)
+## Novità (`/news/`) e changelog (`/changelog/`)
 
-Ogni rilascio, nuovo prodotto o nuovo modello è un file Markdown in `news/<prodotto>/<versione>.md`.
-La build genera `/news/` (tutte), `/news/<prodotto>/`, una pagina per notizia e i feed RSS
-(`/news/feed.xml`, `/news/<prodotto>/feed.xml`). Se non c'è nessuna notizia pubblicata, `/news/`
-non esiste e il link "News" non compare nella landing.
+Entrambe le sezioni hanno l'italiano come lingua principale e l'inglese sotto `/news/en/` e
+`/changelog/en/`, con il selettore IT/EN in alto. Se una traduzione manca si vede il testo italiano.
+
+| | Novità | Changelog |
+|---|---|---|
+| Cosa | l'annuncio, breve | tutte le modifiche, versione per versione |
+| Sorgente | `news/<prodotto>/<versione>.md` (+ `.en.md`) in questa repo | file di rilascio nella repo del prodotto (`releases` in `products.json`) |
+| Va online | con `status: published` | con `date:` in testa al file italiano |
+| Chi lo scrive | il Control Plane, dopo l'approvazione in cpadmin | la repo del prodotto (CI o a mano) |
 
 ```markdown
 ---
 product: hub              # chiave in news/products.json
-kind: release             # release | new-product | new-model | update | notice
+kind: release             # release | product | model | update | notice
 version: 0.7.2            # facoltativa per le notizie che non sono un rilascio
 title: "Titolo breve"
 date: 2026-12-14
@@ -96,15 +101,11 @@ summary: "Una o due frasi, usate nell'elenco e nel feed."
 Testo in Markdown ("## Novità", "## Come aggiornare"…).
 ```
 
-**Regola:** solo `status: published` va online. Le bozze non vengono mai compilate in produzione.
+**Changelog: cosa esce.** Le repo dei prodotti possono essere private: dei file di rilascio si pubblicano
+solo l'introduzione e le sezioni `## Novità`, `## Aggiornamento`, `## Tutte le modifiche` (in inglese
+`## Highlights`, `## Upgrading`, `## All changes`). Ogni altra sezione viene scartata.
 
-- **Aggiungere un prodotto alle novità:** una riga in `news/products.json`.
-- **Da un file di rilascio dell'Hub:**
-  `node scripts/import-release.mjs --product hub --file RELEASE_0.7.2_cpadmin.md --date 2026-12-14`
-  crea una **bozza** con le sole parti pensate per i clienti (Novità / Changelog, Aggiornamento) e lascia
-  fuori metadati, hash, registry interno, collaudi e note operative. Va riletta prima di pubblicarla.
-- **AION Agents:** il `CHANGELOG.md` di release-please è fatto di messaggi di commit in inglese e non è adatto
-  ai clienti: le notizie si scrivono (o si generano e si rivedono) a mano.
-- **Anteprima in locale:** `npm install && npm run news:preview` (include le bozze, solo in `dist/`).
-- Il link "Iscriviti alla newsletter" nelle pagine viene da `newsletterUrl` in `products.json`.
-- Le dipendenze (`marked`) si installano con `npm ci` (Vercel lo fa: vedi `installCommand` in `vercel.json`).
+- **Anteprima in locale:** `npm ci && npm run news:preview && node preview.mjs` (include le bozze; legge i
+  file di rilascio dai cloni accanto a questa repo, o da `LOCAL_REPOS_DIR`).
+- Il link "Iscriviti alla newsletter" viene da `newsletterUrl` in `products.json`.
+- Feed RSS: `/news/feed.xml`, `/changelog/<prodotto>/feed.xml` e gli equivalenti sotto `en/`.

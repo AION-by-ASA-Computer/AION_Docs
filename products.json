@@ -7,6 +7,7 @@
       "branch": "main",
       "siteDir": "website",
       "path": "agents",
+      "releases": "releases",
       "name": "AION Agents",
       "description": "Guide for users, administrators and developers of AION Agents: installation, configuration, APIs and integrations.",
       "links": [
@@ -33,6 +34,7 @@
       "branch": "main",
       "siteDir": "website",
       "path": "hub",
+      "releases": "packaging/releases",
       "name": "AION Hub",
       "description": "Guida di AION Hub: installazione, console, modelli, cluster, accessi, impostazioni, CLI e API.",
       "links": [
